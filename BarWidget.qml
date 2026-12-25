@@ -234,28 +234,73 @@ BarWidget {
           .replace(/[^a-z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 100)
       }
 
-      // Icon theme names only: appIcon, then the app name as a slug. The shell's
-      // app library index is preferred when the API exposes it; Quickshell.iconPath
-      // covers the rest, and a missing icon falls back to the glyph or a letter.
+      function iconName(value) {
+        var name = String(value || "")
+        return /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,255}$/.test(name) ? name : ""
+      }
+
+      function uniqueNames(values) {
+        var out = []
+        for (var i = 0; i < values.length; i++) {
+          var value = String(values[i] || "")
+          if (value && out.indexOf(value) === -1) out.push(value)
+        }
+        return out
+      }
+
+      function iconSourceFor(value, library) {
+        var icon = String(value || "")
+        if (!icon) return ""
+        if (icon.indexOf("file://") === 0 || icon.indexOf("image://") === 0) return icon
+        if (icon.charAt(0) === "/") return Util.fileUrl(icon)
+        if (library && library.iconIndex
+            && Object.prototype.hasOwnProperty.call(library.iconIndex, icon))
+          return library.iconSource(icon)
+        return Quickshell.iconPath(icon, true) || ""
+      }
+
+      function desktopEntryFor(key) {
+        var wanted = String(key || "").trim().toLowerCase()
+        if (!wanted) return null
+        var found = DesktopEntries.heuristicLookup(key)
+        if (found) return found
+        var bare = wanted.slice(-8) === ".desktop" ? wanted.slice(0, -8) : wanted
+        var values = DesktopEntries.applications.values
+        for (var i = 0; i < values.length; i++) {
+          var entry = values[i]
+          if (!entry || entry.noDisplay) continue
+          if (String(entry.id || "").toLowerCase() === bare
+              || String(entry.name || "").trim().toLowerCase() === wanted
+              || String(entry.startupClass || "").toLowerCase() === bare)
+            return entry
+        }
+        return null
+      }
+
+      // Resolve the app through its desktop entry first, the way the launcher
+      // and dock do, so the row shows the installed app's real icon rather
+      // than whatever short name the notification daemon happened to pass.
       function resolveIcon(icon, app) {
-        var names = []
-        var candidates = [String(icon || ""), slug(app)]
-        for (var i = 0; i < candidates.length; i++) {
-          var name = candidates[i]
-          if (name && names.indexOf(name) === -1
-              && /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,255}$/.test(name))
-            names.push(name)
+        // Track the desktop-entry list so an app installed after the shell
+        // started gets its icon without a restart.
+        var appsRevision = DesktopEntries.applications.values.length
+        var rawIcon = iconName(icon)
+        var appName = String(app || "").trim()
+        var appSlug = slug(appName)
+        var library = bar ? bar.shell ? bar.shell.appLibrary : null : null
+
+        var entryKeys = uniqueNames([rawIcon, appName, appSlug])
+        for (var i = 0; i < entryKeys.length; i++) {
+          var entry = desktopEntryFor(entryKeys[i])
+          if (!entry) continue
+          var entrySource = iconSourceFor(entry.icon, library)
+          if (entrySource) return entrySource
         }
 
-        var library = bar ? bar.shell ? bar.shell.appLibrary : null : null
+        var names = uniqueNames([rawIcon, iconName(appSlug), iconName(appName)])
         for (var j = 0; j < names.length; j++) {
-          if (library && library.iconIndex
-              && Object.prototype.hasOwnProperty.call(library.iconIndex, names[j]))
-            return library.iconSource(names[j])
-        }
-        for (var k = 0; k < names.length; k++) {
-          var path = Quickshell.iconPath(names[k], true)
-          if (path) return path
+          var source = iconSourceFor(names[j], library)
+          if (source) return source
         }
         return ""
       }
