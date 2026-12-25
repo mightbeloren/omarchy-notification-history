@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "loren.notification-history",
+  "name": "Notification History",
+  "version": "1.0.0",
+  "author": "loren",
+  "description": "Browse and search past notifications from the last 24 hours",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Notification History",
+    "description": "Browse and search past notifications from the last 24 hours",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

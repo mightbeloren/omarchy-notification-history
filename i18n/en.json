@@ -1,0 +1,19 @@
+{
+  "title": "Notifications",
+  "tooltip": "Notification history",
+  "scope": "Last 24 hours",
+  "search": "Search notifications…",
+  "count": {
+    "one": "%1 notification",
+    "other": "%1 notifications"
+  },
+  "empty": "No notifications in the last 24 hours.",
+  "noMatches": "No notifications match “%1”.",
+  "copied": "Copied",
+  "critical": "Critical",
+  "unknownApp": "Notification",
+  "day.today": "Today",
+  "day.yesterday": "Yesterday",
+  "hints": "↑↓ select · type to search · ⏎ copy · Esc close",
+  "hintsFiltered": "↑↓ select · ⏎ copy · Esc clear search"
+}
