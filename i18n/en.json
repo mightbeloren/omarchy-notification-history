@@ -1,6 +1,5 @@
 {
   "title": "Notifications",
-  "tooltip": "Notification history",
   "scope": "Last 24 hours",
   "search": "Search notifications…",
   "count": {

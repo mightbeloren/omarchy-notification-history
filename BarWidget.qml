@@ -54,7 +54,6 @@ BarWidget {
     bar: root.bar
     text: "󰂚"
     slotSize: Style.bar.statusSlot
-    tooltipText: strings.t("tooltip")
 
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.LeftButton) root.toggle()
